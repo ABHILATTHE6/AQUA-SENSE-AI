@@ -103,6 +103,20 @@ def test_nearest_weather_location_is_reported_as_candidate_only():
     assert result[0]["automatic_join_performed"] is False
 
 
+def test_equal_distance_weather_points_are_deterministically_ambiguous():
+    rows = [reference_record("2025-01-01T06:00:00+05:30", 5.0)]
+    weather = [
+        {"location_id": "east", "latitude": 12.3, "longitude": 76.61},
+        {"location_id": "west", "latitude": 12.3, "longitude": 76.59},
+    ]
+    result = build_station_weather_candidates(rows, weather)
+    assert result[0]["match_status"] == "ambiguous_nearest_location"
+    assert result[0]["candidate_weather_location_id"] is None
+    assert [item["weather_location_id"] for item in result[0]["alternatives"]] == [
+        "west", "east"
+    ]
+
+
 def test_ambiguous_weather_points_are_not_selected():
     rows = [reference_record("2025-01-01T06:00:00+05:30", 5.0)]
     weather = [

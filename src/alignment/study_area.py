@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
-from math import isclose
+from math import isclose, isfinite
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from src.features.groundwater_alignment import haversine_km
+
+
+def _valid_coordinate(value: Any, lower: float, upper: float) -> bool:
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and isfinite(float(value))
+        and lower <= float(value) <= upper
+    )
 
 
 def build_study_area_readiness_report(
@@ -26,18 +35,20 @@ def build_study_area_readiness_report(
     if missing:
         raise ValueError(f"study area is missing required fields: {', '.join(missing)}")
 
-    latitude = float(study_area["latitude"])
-    longitude = float(study_area["longitude"])
-    if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
+    raw_latitude, raw_longitude = study_area["latitude"], study_area["longitude"]
+    if not _valid_coordinate(raw_latitude, -90, 90) or not _valid_coordinate(
+        raw_longitude, -180, 180
+    ):
         raise ValueError("study-area coordinates are outside valid ranges")
+    latitude, longitude = float(raw_latitude), float(raw_longitude)
     try:
         ZoneInfo(str(study_area["timezone"]))
     except ZoneInfoNotFoundError as exc:
         raise ValueError(f"unknown study-area timezone: {study_area['timezone']}") from exc
 
     radius = float(study_area.get("groundwater_station_candidate_radius_km", 15.0))
-    if radius <= 0:
-        raise ValueError("groundwater station candidate radius must be positive")
+    if not isfinite(radius) or radius <= 0:
+        raise ValueError("groundwater station candidate radius must be positive and finite")
 
     stations: dict[str, tuple[float, float]] = {}
     missing_coordinates: set[str] = set()
@@ -47,13 +58,12 @@ def build_study_area_readiness_report(
             raise ValueError(f"groundwater row {index} is missing location_id")
         metadata = record.get("metadata") or {}
         lat, lon = metadata.get("latitude"), metadata.get("longitude")
-        if lat is None or lon is None:
-            missing_coordinates.add(station_id)
+        if not _valid_coordinate(lat, -90, 90) or not _valid_coordinate(lon, -180, 180):
+            if station_id not in stations:
+                missing_coordinates.add(station_id)
             continue
+
         lat, lon = float(lat), float(lon)
-        if not -90 <= lat <= 90 or not -180 <= lon <= 180:
-            missing_coordinates.add(station_id)
-            continue
         existing = stations.get(station_id)
         if existing and (
             not isclose(existing[0], lat, abs_tol=0.0001)
@@ -61,6 +71,7 @@ def build_study_area_readiness_report(
         ):
             raise ValueError(f"conflicting coordinates for station {station_id}")
         stations[station_id] = (lat, lon)
+        missing_coordinates.discard(station_id)
 
     candidates = []
     for station_id, (station_lat, station_lon) in stations.items():
@@ -76,10 +87,12 @@ def build_study_area_readiness_report(
                 if distance <= radius else "outside_discovery_radius"
             ),
         })
-    candidates.sort(key=lambda row: row["distance_from_study_area_km"])
+    candidates.sort(
+        key=lambda row: (row["distance_from_study_area_km"], row["station_location_id"])
+    )
 
     return {
-        "report_version": "1.0",
+        "report_version": "1.1",
         "study_area": {
             "study_area_id": study_area["study_area_id"],
             "name": study_area["name"],

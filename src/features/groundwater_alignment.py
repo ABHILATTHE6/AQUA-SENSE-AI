@@ -201,10 +201,15 @@ def build_station_weather_candidates(
             continue
         ranked = sorted(
             (
-                haversine_km(latitude, longitude, point["latitude"], point["longitude"]),
-                point,
-            )
-            for point in weather
+                (
+                    haversine_km(
+                        latitude, longitude, point["latitude"], point["longitude"]
+                    ),
+                    point,
+                )
+                for point in weather
+            ),
+            key=lambda item: (item[0], item[1]["location_id"]),
         )
         if not ranked:
             status, candidate, nearest, alternatives = (

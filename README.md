@@ -23,16 +23,26 @@ AQUA-SENSE AI is an end-to-end AI/Data Science platform designed to analyze envi
 
 ## Development status
 
-**Day 12 — Belagavi pilot configured and local-time historical weather ingestion ready**
+**Day 13 — Belagavi coverage audit implemented; live station counts still pending local CSV acquisition**
 
 Current flow:
 
 `Open-Meteo → raw/reanalysis → canonical observations → daily inputs → quality profile → leakage-safe features → rule-based stress index`
 
-Next: **Day 13 — Inspect live Belagavi coverage and validate candidate station matches**
+Day 13 added station-coordinate edge-case handling and a timezone-checked daily coverage comparison. The NWDP catalogue was checked, but its CSV bytes could not be retrieved in this execution environment; no real station counts or matches are claimed.
+
+Next: **Day 14 — Review acquired Belagavi station metadata and decide whether any candidate is scientifically suitable**
 
 
 
+
+## Belagavi daily coverage audit (Day 13)
+
+After acquiring the live 2025 weather and Karnataka groundwater files, compare complete daily date coverage without merging measurement values:
+
+    python scripts/audit_belagavi_data_coverage.py --weather-daily data/processed/belagavi_city_pilot/daily/2025-01-01_2025-12-31.jsonl --groundwater-daily data/processed/reference/karnataka_groundwater_daily.jsonl
+
+The report requires both series to use Asia/Kolkata. It reports overlapping station-days, sufficient groundwater days, and gaps inside observed date spans. It performs no join and does not approve a reference target. See [the Day 13 coverage and acquisition notes](docs/belagavi-data-coverage-day13.md).
 
 ## Belagavi pilot study area (Day 12)
 
@@ -54,7 +64,7 @@ See [the Belagavi pilot study-area protocol](docs/study-area-belagavi.md).
 
     python scripts/prepare_groundwater_alignment.py --input data/processed/reference/karnataka_groundwater.jsonl
 
-The script groups readings by Asia/Kolkata local date, retains incomplete days with explicit coverage flags, and calculates station-to-weather-location distance candidates. It does not automatically join observations. The current weather coordinate remains a neutral demo point, so select a real Karnataka study area before attempting comparison.
+The script groups readings by Asia/Kolkata local date, retains incomplete days with explicit coverage flags, and calculates station-to-weather-location distance candidates. It does not automatically join observations. The Day 11 alignment flow was initially tested against a neutral demo coordinate. Day 12 then configured Belagavi as the selected pilot; the coordinate remains a representative city weather-request point, not a groundwater well.
 
 See [the alignment protocol](docs/groundwater-weather-alignment.md).
 

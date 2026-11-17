@@ -56,6 +56,22 @@ def test_distant_and_missing_station_coordinates_are_reported_separately():
     assert audit["stations_without_valid_coordinates"] == ["station-no-coordinates"]
 
 
+def test_missing_station_coordinates_are_cleared_when_later_rows_have_valid_point():
+    report = build_study_area_readiness_report(
+        belagavi_area(),
+        [
+            station("station-a", None, None),
+            station("station-a", 15.86, 74.51),
+            station("station-b", 15.87, 74.52),
+            station("station-b", None, None),
+        ],
+    )
+    audit = report["groundwater_station_audit"]
+    assert audit["station_count_with_coordinates"] == 2
+    assert audit["station_count_without_valid_coordinates"] == 0
+    assert audit["stations_without_valid_coordinates"] == []
+
+
 def test_conflicting_coordinates_for_same_station_are_rejected():
     with pytest.raises(ValueError, match="conflicting coordinates"):
         build_study_area_readiness_report(
@@ -64,6 +80,18 @@ def test_conflicting_coordinates_for_same_station_are_rejected():
                 station("station-a", 15.86, 74.51),
                 station("station-a", 15.90, 74.55),
             ],
+        )
+
+
+@pytest.mark.parametrize("latitude,longitude", [
+    (float("nan"), 74.5),
+    (15.5, float("inf")),
+    (True, 74.5),
+])
+def test_non_finite_or_boolean_study_area_coordinates_are_rejected(latitude, longitude):
+    with pytest.raises(ValueError, match="outside valid ranges"):
+        build_study_area_readiness_report(
+            dict(belagavi_area(), latitude=latitude, longitude=longitude)
         )
 
 
