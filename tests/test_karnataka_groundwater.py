@@ -37,6 +37,65 @@ def test_resolves_portal_header_and_normalizes_candidate_record():
     assert DEFAULT_SOURCE_TIMEZONE == "Asia/Kolkata"
 
 
+def test_supports_kwris_six_hourly_preview_headers_and_dataset_provenance():
+    headers = [
+        "Station Code", "State", "District", "block_name", "GP Name",
+        "Basin", "Sub Basin", "Latitude", "Longitude", "Monitoring Date",
+        "Ground Water Level",
+    ]
+    row = {
+        "Station Code": "KA-BGM-001",
+        "State": "Karnataka",
+        "District": "Belagavi",
+        "block_name": "Belagavi",
+        "GP Name": "Example GP",
+        "Basin": "Krishna",
+        "Sub Basin": "Ghataprabha",
+        "Latitude": "15.86",
+        "Longitude": "74.51",
+        "Monitoring Date": "2025-01-01 06:00:00",
+        "Ground Water Level": "8.25",
+    }
+    record = normalize_groundwater_row(
+        row,
+        row_number=1,
+        fieldnames=headers,
+        source_url="https://example.test/resource.csv",
+        source_dataset_url="https://nwdp.nwic.gov.in/en/dataset/kwris-ground-water-telemetry-six-hourly-karnataka",
+    )
+    validate_reference_target(record)
+    assert record["observed_at"] == "2025-01-01T06:00:00+05:30"
+    assert record["location_id"].endswith("ka-bgm-001")
+    assert record["metadata"]["station_code"] == "KA-BGM-001"
+    assert record["metadata"]["gp_name"] == "Example GP"
+    assert record["metadata"]["sub_basin"] == "Ghataprabha"
+    assert record["metadata"]["dataset_url"].endswith(
+        "kwris-ground-water-telemetry-six-hourly-karnataka"
+    )
+    assert record["metadata"]["source_product_id"] == (
+        "kwris-ground-water-telemetry-six-hourly-karnataka"
+    )
+
+
+def test_station_code_is_stable_across_district_metadata_changes():
+    headers = ["Station Code", "District", "Monitoring Date", "Ground Water Level"]
+    first = normalize_groundwater_row(
+        {
+            "Station Code": "KA-001", "District": "Belagavi",
+            "Monitoring Date": "2025-01-01 06:00:00", "Ground Water Level": "7.0",
+        },
+        row_number=1, fieldnames=headers,
+    )
+    second = normalize_groundwater_row(
+        {
+            "Station Code": "KA-001", "District": "Dharwad",
+            "Monitoring Date": "2025-01-01 12:00:00", "Ground Water Level": "7.1",
+        },
+        row_number=2, fieldnames=headers,
+    )
+    assert first["location_id"] == second["location_id"]
+
+
 def test_preserves_explicit_timestamp_offset():
     headers, rows = load_fixture_rows()
     rows[0]["Data Acquisition Time"] = "2025-01-01T00:30:00Z"

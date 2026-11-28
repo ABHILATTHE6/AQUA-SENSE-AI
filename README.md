@@ -23,7 +23,7 @@ AQUA-SENSE AI is an end-to-end AI/Data Science platform designed to analyze envi
 
 ## Development status
 
-**Day 13 — Belagavi coverage audit implemented; live station counts still pending local CSV acquisition**
+**Day 14 — groundwater station suitability review implemented; live station data still pending CSV acquisition**
 
 Current flow:
 
@@ -31,10 +31,20 @@ Current flow:
 
 Day 13 added station-coordinate edge-case handling and a timezone-checked daily coverage comparison. The NWDP catalogue was checked, but its CSV bytes could not be retrieved in this execution environment; no real station counts or matches are claimed.
 
-Next: **Day 14 — Review acquired Belagavi station metadata and decide whether any candidate is scientifically suitable**
+Day 14 added station metadata consistency, Belagavi district screening, city-centre distance review, and station date-coverage diagnostics. The current NWDP catalogue contains multiple separate telemetry and monthly products; they must not be merged without source reconciliation. No live CSV was downloaded, so no real station has been identified or approved.
+
+Next: **Day 15 — acquire one verified source resource locally and run the station review against real records**
 
 
 
+
+## Belagavi groundwater station review (Day 14)
+
+After ingesting a downloaded groundwater CSV, run:
+
+    python scripts/review_groundwater_stations.py --input data/processed/reference/karnataka_groundwater.jsonl --study-area belagavi_city_pilot
+
+The report shows station metadata consistency, district classification, proximity to the city reference coordinate, and date coverage. Nearby stations remain manual-review candidates; the script does not approve stations or merge groundwater with weather. See the [Day 14 station review protocol](docs/belagavi-station-suitability-day14.md).
 
 ## Belagavi daily coverage audit (Day 13)
 

@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "purpose": "Keep distinct Karnataka groundwater catalogue products and their provenance rules explicit.",
+  "rules": [
+    "Do not concatenate products merely because they report groundwater depth in metres.",
+    "Record exact dataset URL, resource URL or identifier, period, publisher label, retrieval timestamp, file size, SHA-256 and licence metadata for each acquisition.",
+    "The default Karnataka Ground Water Department connector remains tied to its registered Department telemetry resource.",
+    "The KWRIS telemetry preview is a separate product and requires its own provenance entry and header validation.",
+    "Manual monthly measurements must not be treated as six-hourly telemetry."
+  ],
+  "products": [
+    {
+      "product_id": "karnataka_department_telemetry_2021_2025",
+      "publisher_label": "Karnataka GW",
+      "cadence": "six_hourly_telemetry",
+      "period": "2021-2025",
+      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-department",
+      "current_catalogue_metadata_last_updated": "2026-11-28",
+      "status": "catalogue_listed_csv_not_downloaded_in_day_14",
+      "licence_status": "recheck_selected_resource_metadata_before_redistribution"
+    },
+    {
+      "product_id": "karnataka_department_telemetry_2026_2030",
+      "publisher_label": "Karnataka GW",
+      "cadence": "six_hourly_telemetry",
+      "period": "2026-2030",
+      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-department",
+      "status": "separate_future_period_resource_not_acquired"
+    },
+    {
+      "product_id": "kwris_telemetry_2025_parts",
+      "publisher_label": "Karnataka GW SF",
+      "cadence": "six_hourly_telemetry",
+      "period": "2025_part_1_and_part_2",
+      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/kwris-ground-water-telemetry-six-hourly-karnataka",
+      "preview_fields": [
+        "Station Code",
+        "State",
+        "District",
+        "block_name",
+        "GP Name",
+        "Basin",
+        "Sub Basin",
+        "Latitude",
+        "Longitude",
+        "Monitoring Date",
+        "Ground Water Level"
+      ],
+      "licence_status": "resource_specific; no_license_provided_on_inspected_2025_part_2",
+      "status": "catalogue_listed_csv_not_downloaded_in_day_14"
+    },
+    {
+      "product_id": "karnataka_manual_groundwater_2021_2025",
+      "publisher_label": "Karnataka GW SF",
+      "cadence": "manual_monthly",
+      "period": "2021-2025",
+      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-manual-daily-karnataka",
+      "licence_status": "resource_page_reports_other_open; confirm terms",
+      "status": "separate_monthly_product_not_acquired"
+    }
+  ]
+}

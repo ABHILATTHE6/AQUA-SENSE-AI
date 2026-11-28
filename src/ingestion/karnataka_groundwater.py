@@ -54,14 +54,24 @@ def resolve_columns(fieldnames: list[str]) -> dict[str, str | None]:
         raise ValueError("CSV header is empty or malformed")
     return {
         "timestamp": _column_name(fieldnames, (
-            "Data Acquisition Time", "Timestamp", "Observation Time", "Date Time"
+            "Data Acquisition Time", "Monitoring Date", "Timestamp",
+            "Observation Time", "Date Time"
         )),
         "depth": _column_name(fieldnames, (
             "Groundwater Level Telemetry 6 Hourly (meter)",
             "Groundwater Level Telemetry Hourly (meter)",
-            "Groundwater Level (m)", "Groundwater Depth (m)", "GWL (m)"
+            "Groundwater Level (m)", "Groundwater Depth (m)", "GWL (m)",
+            "Ground Water Level (m)", "Ground Water Level"
         )),
-        "station": _column_name(fieldnames, ("Station", "Station Name", "Well Name")),
+        "station": _column_name(
+            fieldnames, ("Station Code", "Station ID", "Station", "Station Name", "Well Name")
+        ),
+        "station_code": _column_name(
+            fieldnames, ("Station Code", "Station ID"), required=False
+        ),
+        "station_name": _column_name(
+            fieldnames, ("Station Name", "Station", "Well Name"), required=False
+        ),
         "record_id": _column_name(
             fieldnames, ("_id", "SlNo", "Serial Number", "Record ID"), required=False
         ),
@@ -69,9 +79,17 @@ def resolve_columns(fieldnames: list[str]) -> dict[str, str | None]:
         "state": _column_name(fieldnames, ("State",), required=False),
         "district": _column_name(fieldnames, ("District",), required=False),
         "tehsil": _column_name(fieldnames, ("Tehsil", "Taluk", "Taluka"), required=False),
-        "block": _column_name(fieldnames, ("Block",), required=False),
+        "block": _column_name(
+            fieldnames, ("Block", "Block Name", "block_name"), required=False
+        ),
         "village": _column_name(fieldnames, ("Village",), required=False),
+        "gp_name": _column_name(
+            fieldnames, ("GP Name", "Gram Panchayat", "GP"), required=False
+        ),
         "basin": _column_name(fieldnames, ("Basin",), required=False),
+        "sub_basin": _column_name(
+            fieldnames, ("Sub Basin", "Subbasin"), required=False
+        ),
         "latitude": _column_name(fieldnames, ("Latitude", "Lat"), required=False),
         "longitude": _column_name(fieldnames, ("Longitude", "Lon", "Long"), required=False),
         "elevation": _column_name(
@@ -145,6 +163,7 @@ def normalize_groundwater_row(
     fieldnames: list[str],
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE,
     source_url: str = SOURCE_DOWNLOAD_URL,
+    source_dataset_url: str = SOURCE_DATASET_URL,
     column_mapping: dict[str, str | None] | None = None,
 ) -> dict[str, Any]:
     """Normalize a provider row into the reference-target contract.
@@ -182,7 +201,12 @@ def normalize_groundwater_row(
         latitude = None
     if longitude is not None and not -180 <= longitude <= 180:
         longitude = None
-    location_material = "-".join(part for part in (state, district, station) if part)
+    station_code = raw_value("station_code")
+    location_material = (
+        "-".join(part for part in (state, station_code) if part)
+        if station_code
+        else "-".join(part for part in (state, district, station) if part)
+    )
     location_id = "kgw-" + (_slug(location_material) or "unknown-station")
     if len(location_id) > 120:
         location_id = location_id[:120].rstrip("-")
@@ -193,17 +217,22 @@ def normalize_groundwater_row(
     )
     digest = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:32]
     metadata = {
-        "provider": "Karnataka Ground Water Department (Karnataka GW label in NWDP)",
-        "dataset_url": SOURCE_DATASET_URL,
+        "provider": "Karnataka groundwater telemetry published through NWDP",
+        "dataset_url": source_dataset_url,
+        "source_product_id": source_dataset_url.rstrip("/").rsplit("/", 1)[-1],
         "download_url": source_url,
         "source_row_number": row_number,
         "agency": raw_value("agency"),
+        "station_name": raw_value("station_name"),
+        "station_code": raw_value("station_code"),
         "state": state,
         "district": raw_value("district"),
         "tehsil": raw_value("tehsil"),
         "block": raw_value("block"),
         "village": raw_value("village"),
+        "gp_name": raw_value("gp_name"),
         "basin": raw_value("basin"),
+        "sub_basin": raw_value("sub_basin"),
         "latitude": latitude,
         "longitude": longitude,
         "elevation_msl_m": _optional_float(raw_value("elevation")),

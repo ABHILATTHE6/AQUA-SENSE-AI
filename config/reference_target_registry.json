@@ -68,7 +68,7 @@
       "not_suitable_for": "Treating these station readings as direct daily ground truth for the composite soil/crop water-stress index without a documented and validated relationship.",
       "temporal_support": "six_hourly_station_telemetry",
       "source_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-ground-water-department",
-      "source_notes": "Karnataka Ground Water Department dataset exposed by NWDP. Source timezone, station coordinates, datum, cadence, missingness and licence terms require review. The connector writes local raw data and an auditable quality report; no source rows are packaged in Git."
+      "source_notes": "Karnataka Ground Water Department dataset exposed by NWDP. Source timezone, station coordinates, datum, cadence, missingness and licence terms require review. The connector writes local raw data and an auditable quality report; no source rows are packaged in Git. The NWDP catalogue now exposes distinct Department telemetry, KWRIS six-hourly telemetry, and manual monthly products. Keep separate source-product provenance and do not combine different cadence/publisher products without reconciliation."
     }
   ]
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Day 14 — Belagavi Groundwater Station Suitability Review
+
+- Added a station-level metadata and temporal-coverage screening report, with no automatic approval or weather join.
+- Classified Belagavi district records separately from stations within the city-reference discovery radius; the 15 km radius remains a heuristic only.
+- Added checks for coordinate consistency, conflicting district labels, timezone-aware timestamps, local-day coverage, duplicate timestamps, and observations per observed day.
+- Extended the Karnataka groundwater CSV header resolver for the KWRIS six-hourly preview's Station Code, Monitoring Date, Ground Water Level, block_name, GP Name, and Sub Basin fields.
+- Added per-row dataset catalogue URL provenance so distinct portal products can be recorded without overwriting the previously registered resource metadata.
+- Documented current NWDP product differences, resource-level licensing caveats, and CGWB's district-level 2025 post-monsoon context.
+- Confirmed no actual groundwater CSV was downloadable in this execution environment; no station counts, selected wells, or live coverage results are claimed.
+
 ## Day 12 — Belagavi Pilot Study Area & Local-Time Weather Acquisition
 
 - Added a documented Belagavi city pilot coordinate from the Belagavi Cantonment Board city-map reference while retaining the neutral demo location.

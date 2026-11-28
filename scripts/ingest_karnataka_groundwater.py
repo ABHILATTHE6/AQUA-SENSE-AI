@@ -80,6 +80,7 @@ def process_csv(
     *,
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE,
     source_url: str = SOURCE_DOWNLOAD_URL,
+    source_dataset_url: str = SOURCE_DATASET_URL,
     limit: int | None = None,
 ) -> dict[str, Any]:
     """Normalize valid rows, quarantine invalid rows, and return a quality report."""
@@ -105,6 +106,7 @@ def process_csv(
                             fieldnames=reader.fieldnames,
                             source_timezone=source_timezone,
                             source_url=source_url,
+                            source_dataset_url=source_dataset_url,
                             column_mapping=columns,
                         )
                         validate_reference_target(record)
@@ -128,7 +130,12 @@ def main() -> int:
         description="Download and normalize Karnataka groundwater telemetry as candidate reference data"
     )
     parser.add_argument("--input", help="Use an existing local provider CSV; skips network download")
-    parser.add_argument("--url", default=SOURCE_DOWNLOAD_URL, help="Provider CSV download URL")
+    parser.add_argument("--url", default=SOURCE_DOWNLOAD_URL, help="Exact resource download URL")
+    parser.add_argument(
+        "--dataset-url",
+        default=SOURCE_DATASET_URL,
+        help="Dataset catalogue URL recorded in every normalized row and report",
+    )
     parser.add_argument("--raw-output", help="Raw CSV destination; defaults to a dated data/raw partition")
     parser.add_argument("--output", default="data/processed/reference/karnataka_groundwater.jsonl")
     parser.add_argument("--rejects", default="data/processed/rejected/karnataka_groundwater.jsonl")
@@ -200,15 +207,16 @@ def main() -> int:
             rejects_path,
             source_timezone=args.source_timezone,
             source_url=args.url,
+            source_dataset_url=args.dataset_url,
             limit=args.limit,
         )
     except (OSError, ValueError) as exc:
         parser.error(f"could not profile CSV: {exc}")
 
     report = {
-        "report_version": "1.0",
+        "report_version": "1.1",
         "source_id": "karnataka_groundwater",
-        "dataset_url": SOURCE_DATASET_URL,
+        "dataset_url": args.dataset_url,
         "acquired_at_utc": acquired_at,
         "source_timezone_assumption": args.source_timezone,
         "download": download_info,
