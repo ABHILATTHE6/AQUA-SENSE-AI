@@ -77,7 +77,8 @@ def resolve_source_product(
     licence = product["licence_status"].strip().casefold()
     if "no license provided" in licence and not acknowledge_no_license:
         raise GroundwaterSourceRegistryError(
-            f"{product_id} has no licence provided by the portal; inspect the resource terms "
-            "and pass --acknowledge-no-license only after reviewing permission to use it"
+            f"{product_id} has portal licence status \"{product['licence_status']}\"; "
+            "inspect the resource terms and pass --acknowledge-no-license only after "
+            "reviewing permission to use it"
         )
     return product
