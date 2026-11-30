@@ -1,5 +1,17 @@
 # Changelog
 
+## Day 15 — Resource-Level Groundwater Acquisition & Belagavi Inventory Evidence
+
+- Added a resource-level registry for the Department 2021–2025 telemetry CSV and the two separate KWRIS 2025 parts, including exact resource IDs, download URLs, cadence, period, publisher and licence metadata.
+- Made groundwater ingestion product-aware so raw, normalized, rejected-row and report paths are isolated per source resource.
+- Added resource ID, product ID, cadence, period and licence provenance to normalized observation metadata.
+- Required explicit licence-status acknowledgement before processing KWRIS resources whose portal metadata says "No License Provided".
+- Added response content-type checks to avoid saving HTML/JSON error pages as CSV files.
+- Added tests for source registry validation, no-licence acknowledgement, product provenance, atomic CSV download behavior and HTML error rejection.
+- Recorded a real CGWB January 2023 Belagavi inventory excerpt for the Belgaum1 Dug Well (15.8667, 74.5000; 7.09 m bgl), approximately 1.6933 km from the Belagavi city reference point.
+- Added a spatial-only inventory review CLI; the CGWB excerpt lacks an exact observation timestamp and is not eligible for daily weather joins or a daily model target.
+- Attempted NWDP CSV download and structured API retrieval. Network DNS failure and CSV endpoint errors prevented acquisition of live telemetry bytes; no telemetry row or station count is claimed.
+
 ## Day 14 — Belagavi Groundwater Station Suitability Review
 
 - Added a station-level metadata and temporal-coverage screening report, with no automatic approval or weather join.

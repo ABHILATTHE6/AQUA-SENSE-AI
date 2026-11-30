@@ -164,6 +164,7 @@ def normalize_groundwater_row(
     source_timezone: str = DEFAULT_SOURCE_TIMEZONE,
     source_url: str = SOURCE_DOWNLOAD_URL,
     source_dataset_url: str = SOURCE_DATASET_URL,
+    source_product: dict[str, Any] | None = None,
     column_mapping: dict[str, str | None] | None = None,
 ) -> dict[str, Any]:
     """Normalize a provider row into the reference-target contract.
@@ -216,10 +217,20 @@ def normalize_groundwater_row(
         (source_record_id, station, observed_at.isoformat(), str(depth))
     )
     digest = hashlib.sha256(identity_material.encode("utf-8")).hexdigest()[:32]
+    product = source_product or {}
     metadata = {
-        "provider": "Karnataka groundwater telemetry published through NWDP",
+        "provider": product.get(
+            "publisher_label", "Karnataka groundwater telemetry published through NWDP"
+        ),
         "dataset_url": source_dataset_url,
-        "source_product_id": source_dataset_url.rstrip("/").rsplit("/", 1)[-1],
+        "source_product_id": product.get(
+            "product_id", source_dataset_url.rstrip("/").rsplit("/", 1)[-1]
+        ),
+        "source_resource_id": product.get("resource_id"),
+        "source_resource_title": product.get("resource_title"),
+        "source_cadence": product.get("cadence"),
+        "source_period": product.get("period"),
+        "source_licence_status": product.get("licence_status"),
         "download_url": source_url,
         "source_row_number": row_number,
         "agency": raw_value("agency"),

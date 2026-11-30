@@ -23,7 +23,7 @@ AQUA-SENSE AI is an end-to-end AI/Data Science platform designed to analyze envi
 
 ## Development status
 
-**Day 14 — groundwater station suitability review implemented; live station data still pending CSV acquisition**
+**Day 15 — resource-level groundwater acquisition and Belagavi spatial inventory review implemented**
 
 Current flow:
 
@@ -33,10 +33,26 @@ Day 13 added station-coordinate edge-case handling and a timezone-checked daily 
 
 Day 14 added station metadata consistency, Belagavi district screening, city-centre distance review, and station date-coverage diagnostics. The current NWDP catalogue contains multiple separate telemetry and monthly products; they must not be merged without source reconciliation. No live CSV was downloaded, so no real station has been identified or approved.
 
-Next: **Day 15 — acquire one verified source resource locally and run the station review against real records**
+Day 15 added exact resource IDs and isolated acquisition paths for the Department 2021–2025 telemetry CSV and the two KWRIS 2025 parts. The KWRIS resources are gated by their 'No License Provided' metadata. NWDP CSV retrieval remained unavailable in this execution environment, so no live telemetry station counts are claimed. A separate CGWB January 2023 inventory excerpt identifies Belgaum1 about 1.69 km from the pilot point; it has no exact day/time and is not a daily label.
+
+Next: **Day 16 — obtain the Department CSV locally, run resource-specific ingestion, and crosswalk Belgaum1 only if independent well metadata supports it**
 
 
 
+
+## Day 15 source resource selection and CGWB inventory excerpt
+
+The exact Department 2021–2025 NWDP resource and separate KWRIS 2025 resources are registered in config/groundwater_source_products.json. Acquire the selected Department resource with:
+
+    python scripts/ingest_karnataka_groundwater.py --product-id karnataka_department_telemetry_2021_2025
+
+Each source product writes to separate output paths and records its resource ID, cadence, period and licence label. KWRIS resources marked "No License Provided" require an explicit acknowledgement flag and should not be redistributed without permission.
+
+A separate CGWB January 2023 Belagavi inventory excerpt is retained at data/reference_candidates/cgwb_belagavi_jan_2023_inventory.jsonl. Review it with:
+
+    python scripts/review_groundwater_inventory_candidates.py --input data/reference_candidates/cgwb_belagavi_jan_2023_inventory.jsonl --study-area belagavi_city_pilot
+
+The Belgaum1 site is spatial context only; no exact day/time or telemetry crosswalk is available. See the [Day 15 acquisition and evidence notes](docs/day15-groundwater-acquisition.md).
 
 ## Belagavi groundwater station review (Day 14)
 

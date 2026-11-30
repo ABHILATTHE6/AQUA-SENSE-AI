@@ -1,62 +1,71 @@
 {
-  "version": "1.0.0",
-  "purpose": "Keep distinct Karnataka groundwater catalogue products and their provenance rules explicit.",
+  "version": "2.0.0",
+  "purpose": "Resource-level provenance for Karnataka groundwater files. Each resource is isolated by publisher, cadence, period, identifier and licence status.",
   "rules": [
-    "Do not concatenate products merely because they report groundwater depth in metres.",
-    "Record exact dataset URL, resource URL or identifier, period, publisher label, retrieval timestamp, file size, SHA-256 and licence metadata for each acquisition.",
-    "The default Karnataka Ground Water Department connector remains tied to its registered Department telemetry resource.",
-    "The KWRIS telemetry preview is a separate product and requires its own provenance entry and header validation.",
-    "Manual monthly measurements must not be treated as six-hourly telemetry."
+    "Never merge distinct resource IDs or publisher products because they share units or station labels.",
+    "Capture exact dataset URL, resource page URL, download URL, resource ID, publisher, period, cadence, licence label, acquisition time, file size and SHA-256 for every local acquisition.",
+    "The default acquisition resource is the Department 2021–2025 telemetry resource whose portal page labels the licence Other (Open). Verify its terms before redistribution.",
+    "KWRIS six-hourly 2025 resources show No License Provided in their resource metadata. Do not download for public redistribution or commit source data; obtain and record permission/licence review first.",
+    "Manual monthly groundwater products are a different cadence and are not registered as six-hourly telemetry.",
+    "A portal catalogue update date is not the same as a data coverage date."
   ],
   "products": [
     {
       "product_id": "karnataka_department_telemetry_2021_2025",
+      "source_id": "karnataka_groundwater",
       "publisher_label": "Karnataka GW",
       "cadence": "six_hourly_telemetry",
       "period": "2021-2025",
       "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-department",
-      "current_catalogue_metadata_last_updated": "2026-11-28",
-      "status": "catalogue_listed_csv_not_downloaded_in_day_14",
-      "licence_status": "recheck_selected_resource_metadata_before_redistribution"
+      "resource_id": "b6e5ef9f-733b-41cd-bc6f-035807acb959",
+      "resource_title": "Ground Water Level Karnataka Karnataka (2021 - 2025) Telemetry Six Hourly CSV",
+      "resource_page_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-department/resource/b6e5ef9f-733b-41cd-bc6f-035807acb959",
+      "download_url": "https://nwdp.nwic.gov.in/dataset/924fba56-48b8-4abe-b052-a114ae548dc1/resource/b6e5ef9f-733b-41cd-bc6f-035807acb959/download/gwl_tel_6_hourly_karnataka_ka_2021_2025.csv",
+      "data_last_updated": "2026-01-24",
+      "dataset_metadata_last_updated_utc": "2026-11-29T00:22:00Z",
+      "licence_status": "Other (Open)",
+      "acquisition_status": "preferred_resource",
+      "source_timezone_assumption": "Asia/Kolkata",
+      "raw_filename": "gwl_tel_6_hourly_karnataka_ka_2021_2025.csv",
+      "notes": "Portal resource metadata labels this resource Other (Open). The download request timed out in the Day 15 execution environment; no bytes or station rows were acquired here."
     },
     {
-      "product_id": "karnataka_department_telemetry_2026_2030",
-      "publisher_label": "Karnataka GW",
-      "cadence": "six_hourly_telemetry",
-      "period": "2026-2030",
-      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-department",
-      "status": "separate_future_period_resource_not_acquired"
-    },
-    {
-      "product_id": "kwris_telemetry_2025_parts",
+      "product_id": "kwris_telemetry_2025_part1",
+      "source_id": "karnataka_groundwater",
       "publisher_label": "Karnataka GW SF",
       "cadence": "six_hourly_telemetry",
-      "period": "2025_part_1_and_part_2",
+      "period": "2025-part-1",
       "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/kwris-ground-water-telemetry-six-hourly-karnataka",
-      "preview_fields": [
-        "Station Code",
-        "State",
-        "District",
-        "block_name",
-        "GP Name",
-        "Basin",
-        "Sub Basin",
-        "Latitude",
-        "Longitude",
-        "Monitoring Date",
-        "Ground Water Level"
-      ],
-      "licence_status": "resource_specific; no_license_provided_on_inspected_2025_part_2",
-      "status": "catalogue_listed_csv_not_downloaded_in_day_14"
+      "resource_id": "3f61f64b-0bd1-49f9-b9cf-d1623409fb38",
+      "resource_title": "Ground Water Telemetry Six Hourly Karnataka 2025 Part 1 CSV",
+      "resource_page_url": "https://nwdp.nwic.gov.in/en/dataset/kwris-ground-water-telemetry-six-hourly-karnataka/resource/3f61f64b-0bd1-49f9-b9cf-d1623409fb38",
+      "download_url": "https://nwdp.nwic.gov.in/dataset/e67cc282-0399-49db-84af-c1416838cd5b/resource/3f61f64b-0bd1-49f9-b9cf-d1623409fb38/download/karnataka_tel_gw_wl_six_hourly_data_2025_1.csv",
+      "data_last_updated": "2026-07-17",
+      "dataset_metadata_last_updated_utc": "2026-11-30T17:31:00Z",
+      "licence_status": "No License Provided",
+      "acquisition_status": "licence_review_required",
+      "source_timezone_assumption": "Asia/Kolkata",
+      "raw_filename": "karnataka_tel_gw_wl_six_hourly_data_2025_1.csv",
+      "notes": "The portal's CSV endpoint rejected a text/csv response in this environment. Do not assume public redistribution permission."
     },
     {
-      "product_id": "karnataka_manual_groundwater_2021_2025",
+      "product_id": "kwris_telemetry_2025_part2",
+      "source_id": "karnataka_groundwater",
       "publisher_label": "Karnataka GW SF",
-      "cadence": "manual_monthly",
-      "period": "2021-2025",
-      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-manual-daily-karnataka",
-      "licence_status": "resource_page_reports_other_open; confirm terms",
-      "status": "separate_monthly_product_not_acquired"
+      "cadence": "six_hourly_telemetry",
+      "period": "2025-part-2",
+      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/kwris-ground-water-telemetry-six-hourly-karnataka",
+      "resource_id": "011ee100-8310-42e4-aa2d-ad04585b1e5c",
+      "resource_title": "Ground Water Telemetry Six Hourly Karnataka 2025 Part 2 CSV",
+      "resource_page_url": "https://nwdp.nwic.gov.in/en/dataset/kwris-ground-water-telemetry-six-hourly-karnataka/resource/011ee100-8310-42e4-aa2d-ad04585b1e5c",
+      "download_url": "https://nwdp.nwic.gov.in/dataset/e67cc282-0399-49db-84af-c1416838cd5b/resource/011ee100-8310-42e4-aa2d-ad04585b1e5c/download/karnataka_tel_gw_wl_six_hourly_data_2025_2.csv",
+      "data_last_updated": "2026-07-17",
+      "dataset_metadata_last_updated_utc": "2026-11-30T17:31:00Z",
+      "licence_status": "No License Provided",
+      "acquisition_status": "licence_review_required",
+      "source_timezone_assumption": "Asia/Kolkata",
+      "raw_filename": "karnataka_tel_gw_wl_six_hourly_data_2025_2.csv",
+      "notes": "No License Provided is stated in the inspected resource metadata. Keep this part separate from Part 1 and from the Department resource."
     }
   ]
 }

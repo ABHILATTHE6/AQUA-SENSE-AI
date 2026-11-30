@@ -10,6 +10,16 @@ The initial reference candidate is the public telemetry CSV exposed by the Natio
 
 This is **Karnataka Ground Water Department data**, not a CGWB-owned station file. It is registered under its own source ID to avoid misattributing the producer. Groundwater depth can support a separately defined groundwater-stress task or provide hydrological context; it is not automatically a daily crop-water-stress label.
 
+## Resource selection (Day 15)
+
+The resource-level registry in config/groundwater_source_products.json pins exact NWDP resource identifiers and download URLs. The default recommended resource is the Karnataka Department 2021–2025 telemetry entry whose portal metadata labels the licence "Other (Open)":
+
+    python scripts/ingest_karnataka_groundwater.py --product-id karnataka_department_telemetry_2021_2025
+
+The CLI creates separate output files for each product ID and includes resource ID, publisher label, period, cadence and licence status in its report and normalized rows. Do not use the old generic output filename when comparing multiple products.
+
+The two KWRIS 2025 parts are registered separately. Their inspected portal resource pages state "No License Provided". The ingestion CLI refuses to process them unless --acknowledge-no-license is supplied after a separate permission/licence review. This flag records an acknowledgement; it does not grant redistribution rights.
+
 ## Run acquisition and profiling
 
 From the repository root, use:
