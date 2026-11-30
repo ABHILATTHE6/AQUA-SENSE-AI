@@ -38,12 +38,17 @@ def load_source_registry(path: str | Path = DEFAULT_REGISTRY_PATH) -> dict[str, 
         if product_id in seen:
             raise GroundwaterSourceRegistryError(f"duplicate product_id: {product_id}")
         seen.add(product_id)
-        for field in ("dataset_url", "resource_page_url", "download_url", "resource_id"):
+        for field in ("dataset_url", "resource_page_url", "download_url"):
             value = product.get(field)
             if not isinstance(value, str) or not value.startswith("https://"):
                 raise GroundwaterSourceRegistryError(
                     f"{product_id} must define an HTTPS {field}"
                 )
+        resource_id = product.get("resource_id")
+        if not isinstance(resource_id, str) or not resource_id.strip():
+            raise GroundwaterSourceRegistryError(
+                f"{product_id} must define a non-empty resource_id"
+            )
         for field in ("cadence", "period", "publisher_label", "licence_status"):
             if not isinstance(product.get(field), str) or not product[field].strip():
                 raise GroundwaterSourceRegistryError(
