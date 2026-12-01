@@ -1,5 +1,15 @@
 # Changelog
 
+## Day 16 — Inventory-to-Telemetry Crosswalk Review
+
+- Added a cross-source candidate audit between published groundwater inventory sites and telemetry station review reports.
+- Compared station identifiers, site names/codes, village/GP, district and Haversine coordinate proximity as separate evidence signals.
+- Added explicit co-located, nearby, local and beyond-local proximity bands; the bands are review thresholds, not automatic identity rules.
+- Preserved missing coordinates, source-product identity and telemetry date span without inventing unknown values.
+- Added an inventory-to-telemetry crosswalk CLI, synthetic tests and an evidence/limitations guide.
+- Enforced no automatic crosswalk approval and no weather/time-series join.
+- No real NWDP telemetry CSV or station list was available; no CGWB Belgaum1 telemetry match or live station count is claimed.
+
 ## Day 15 — Resource-Level Groundwater Acquisition & Belagavi Inventory Evidence
 
 - Added a resource-level registry for the Department 2021–2025 telemetry CSV and the two separate KWRIS 2025 parts, including exact resource IDs, download URLs, cadence, period, publisher and licence metadata.
