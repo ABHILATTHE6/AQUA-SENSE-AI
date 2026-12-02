@@ -57,3 +57,12 @@ The parser accepts common header variations for station, timestamp, and groundwa
 This dataset is a **candidate hydrological reference**, not approved ground truth. Before joining it with weather or the water-stress index, review station coordinates, units and datum, time zone, sampling cadence, missingness, duplicate behavior, and station coverage. A groundwater measurement may not match the temporal or physical scale of surface soil moisture or crop stress.
 
 The connector has deterministic fixture tests. A real data download and quality summary must be generated in an environment that can reach the portal; no downloaded source CSV is stored in Git. The report explicitly leaves predictive accuracy unassessed.
+
+
+## Current Department resource update (December 2, 2026)
+
+The Department catalogue now lists two separate resources:
+- 2021–2025: resource ID `f6178453-cbc0-4005-98b3-8408e6dfc19a`, data last updated January 24, 2026, resource licence label `Other (Open)`.
+- 2026–2030: resource ID `97fc90ea-7275-436d-8202-cfcfe089c7f8`, data last updated December 1, 2026, resource licence label `Other (Open)`.
+
+Use the exact product IDs in `config/groundwater_source_products.json`. The two periods are separate products, raw files and normalized outputs. The 2026–2030 resource is not an append to the earlier 2021–2025 file.

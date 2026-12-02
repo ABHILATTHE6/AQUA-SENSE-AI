@@ -12,11 +12,11 @@ from src.ingestion.groundwater_source_registry import (
 def test_selected_department_resource_has_exact_resource_and_open_label():
     registry = load_source_registry()
     product = resolve_source_product("karnataka_department_telemetry_2021_2025")
-    assert product["resource_id"] == "b6e5ef9f-733b-41cd-bc6f-035807acb959"
+    assert product["resource_id"] == "f6178453-cbc0-4005-98b3-8408e6dfc19a"
     assert product["cadence"] == "six_hourly_telemetry"
     assert product["licence_status"] == "Other (Open)"
     assert product["download_url"].endswith("gwl_tel_6_hourly_karnataka_ka_2021_2025.csv")
-    assert registry["version"] == "2.0.0"
+    assert registry["version"] == "2.1.0"
 
 
 @pytest.mark.parametrize(
@@ -60,3 +60,14 @@ def test_unknown_product_and_duplicate_registry_ids_are_rejected(tmp_path):
     }), encoding="utf-8")
     with pytest.raises(GroundwaterSourceRegistryError, match="duplicate product_id"):
         load_source_registry(path)
+
+
+def test_current_department_2026_2030_resource_is_registered_separately():
+    product = resolve_source_product("karnataka_department_telemetry_2026_2030")
+    assert product["resource_id"] == "97fc90ea-7275-436d-8202-cfcfe089c7f8"
+    assert product["period"] == "2026-2030"
+    assert product["data_last_updated"] == "2026-12-01"
+    assert product["licence_status"] == "Other (Open)"
+    assert product["download_url"].endswith(
+        "gwl_tel_6_hourly_karnataka_gw_ka_2026_2030.csv"
+    )

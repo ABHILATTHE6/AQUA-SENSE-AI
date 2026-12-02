@@ -1,5 +1,16 @@
 # Changelog
 
+## Day 17 — NWDP Catalogue Refresh & Resumable CSV Acquisition
+
+- Rechecked the live Karnataka Department groundwater catalogue on December 2, 2026 and refreshed the 2021–2025 resource ID and download path.
+- Registered the separate 2026–2030 six-hourly Department resource with its own resource ID, period, last-updated date, licence label and raw filename.
+- Preserved the distinction between dataset metadata update dates and resource data-last-updated dates.
+- Added validator-checked HTTP Range resume for interrupted large CSV downloads; a partial file is resumed only for the same URL with an ETag or Last-Modified validator.
+- Added safe restart behavior when the portal ignores Range, and size/content checks before atomic promotion into the raw layer.
+- Added tests for interrupted downloads, range resume, changed/no range support and resource registry freshness.
+- Attempted the refreshed Department CSV and portal API from the execution environment; DNS resolution for nwdp.nwic.gov.in failed, so no CSV bytes, telemetry rows or station counts were acquired.
+- No source data were fabricated or committed; live station matching remains pending a local permitted download.
+
 ## Day 16 — Inventory-to-Telemetry Crosswalk Review
 
 - Added a cross-source candidate audit between published groundwater inventory sites and telemetry station review reports.

@@ -11,8 +11,8 @@ The CGWB row is a real source excerpt, but it is a spatial inventory candidate o
 
 ## NWDP acquisition attempts
 
-The current NWDP catalogue distinguishes:
-- Karnataka GW Department 2021–2025 telemetry resource b6e5ef9f-733b-41cd-bc6f-035807acb959, data last updated January 24, 2026, licence shown as "Other (Open)";
+The Day 15 catalogue snapshot distinguished the following KWRIS resources. The Department product IDs and URLs were refreshed on Day 17; use config/groundwater_source_products.json as the current manifest. The current Department catalogue now has separate 2021–2025 and 2026–2030 products. The Day 15 catalogue snapshot distinguished:
+- Karnataka GW Department 2021–2025 telemetry resource f6178453-cbc0-4005-98b3-8408e6dfc19a (refreshed in the December 2, 2026 catalogue), data last updated January 24, 2026, licence shown as "Other (Open)";
 - KWRIS 2025 Part 1 resource 3f61f64b-0bd1-49f9-b9cf-d1623409fb38;
 - KWRIS 2025 Part 2 resource 011ee100-8310-42e4-aa2d-ad04585b1e5c.
 
@@ -30,7 +30,7 @@ The previous connector used one hard-coded download URL and shared output names.
 - records resource ID, product ID, cadence, period and licence status in every normalized observation;
 - rejects HTML/JSON error pages returned from a purported CSV download.
 
-The default product remains the Department 2021–2025 telemetry resource. KWRIS products are separately registered and never merged into the Department product.
+The default product remains the Department 2021–2025 telemetry resource. A separate Department 2026–2030 resource is now registered as `karnataka_department_telemetry_2026_2030`; never append it to the earlier product. KWRIS products are separately registered and never merged into either Department product.
 
 ## CGWB Belagavi spatial inventory excerpt
 
@@ -68,3 +68,10 @@ For KWRIS, inspect the current resource licence and then explicitly acknowledge 
     python scripts/ingest_karnataka_groundwater.py --product-id kwris_telemetry_2025_part1 --acknowledge-no-license --input <local_kwris_part1_csv>
 
 No automatic weather-groundwater join is implemented.
+
+
+## Day 17 catalogue correction
+
+On December 2, 2026 the live Department catalogue showed a refreshed 2021–2025 resource ID `f6178453-cbc0-4005-98b3-8408e6dfc19a` and a distinct 2026–2030 resource ID `97fc90ea-7275-436d-8202-cfcfe089c7f8`. Both individual resource pages showed licence `Other (Open)`; the 2021–2025 resource data-last-updated date remained January 24, 2026, while the 2026–2030 resource showed December 1, 2026. The exact live links and timestamps are maintained in `config/groundwater_source_products.json`.
+
+The refreshed download was attempted, but host DNS resolution failed in the Day 17 execution environment. No telemetry bytes or records were obtained. The original Day 15 failure remains a historical record; the current product registry is the source of truth for resource IDs and URLs.

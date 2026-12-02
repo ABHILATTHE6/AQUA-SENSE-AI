@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,55 +38,200 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download_csv(url: str, destination: Path, *, max_bytes: int) -> dict[str, Any]:
-    """Stream a CSV to the raw layer with a byte cap and atomic finalization."""
+def download_csv(
+    url: str,
+    destination: Path,
+    *,
+    max_bytes: int,
+    resume: bool = True,
+) -> dict[str, Any]:
+    """Stream a CSV with atomic finalization and validator-safe HTTP range resume.
+
+    A partial file is resumed only when its sidecar belongs to the same URL and
+    carries an ETag or Last-Modified validator. If the server ignores Range,
+    the response is safely written from byte zero.
+    """
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".part")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    digest = hashlib.sha256()
-    written = 0
+    state_path = temporary.with_name(temporary.name + ".json")
+
+    def discard_partial() -> None:
+        temporary.unlink(missing_ok=True)
+        state_path.unlink(missing_ok=True)
+
+    offset = 0
+    previous_state: dict[str, Any] = {}
+    if resume and temporary.is_file() and state_path.is_file():
+        try:
+            previous_state = json.loads(state_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous_state = {}
+        same_url = previous_state.get("url") == url
+        has_validator = bool(previous_state.get("etag") or previous_state.get("last_modified"))
+        if same_url and has_validator:
+            offset = temporary.stat().st_size
+        else:
+            discard_partial()
+            previous_state = {}
+    elif temporary.exists() or state_path.exists():
+        discard_partial()
+
+    request_headers = {"User-Agent": USER_AGENT}
+    if offset:
+        request_headers["Range"] = f"bytes={offset}-"
+        request_headers["If-Range"] = (
+            previous_state.get("etag") or previous_state.get("last_modified")
+        )
+
+    request = urllib.request.Request(url, headers=request_headers)
     content_type = ""
+    response_bytes = 0
+    expected_total: int | None = None
+    resumed_from = 0
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
+            status = getattr(response, "status", None)
+            if status is None:
+                getcode = getattr(response, "getcode", None)
+                status = getcode() if callable(getcode) else 200
+            status = int(status or 200)
             content_type = (
                 response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
             )
             if content_type in {
                 "text/html", "application/json", "application/xml", "text/xml"
             }:
+                discard_partial()
                 raise ValueError(
                     f"source returned {content_type}, not a CSV file; "
                     "check the resource URL or retry the portal later"
                 )
+
+            append_mode = False
+            if offset and status == 206:
+                content_range = response.headers.get("Content-Range", "")
+                match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+|\*)", content_range.strip())
+                if not match or int(match.group(1)) != offset:
+                    discard_partial()
+                    raise ValueError("server returned an invalid Content-Range for resume")
+                response_etag = response.headers.get("ETag")
+                response_modified = response.headers.get("Last-Modified")
+                if (
+                    previous_state.get("etag") and response_etag
+                    and previous_state["etag"] != response_etag
+                ) or (
+                    previous_state.get("last_modified") and response_modified
+                    and previous_state["last_modified"] != response_modified
+                ):
+                    discard_partial()
+                    raise ValueError("source validator changed during resumed download")
+                append_mode = True
+                resumed_from = offset
+                total_text = match.group(3)
+                if total_text != "*":
+                    expected_total = int(total_text)
+                    if expected_total > max_bytes:
+                        discard_partial()
+                        raise ValueError(
+                            f"source declares {expected_total} bytes, above the configured "
+                            f"{max_bytes}-byte cap"
+                        )
+            elif status == 200:
+                # The server ignored Range or the file changed: restart from byte zero.
+                offset = 0
+                resumed_from = 0
+            else:
+                discard_partial()
+                raise ValueError(f"unexpected HTTP status {status} while downloading CSV")
+
             content_length = response.headers.get("Content-Length")
-            if content_length and int(content_length) > max_bytes:
-                raise ValueError(
-                    f"source declares {content_length} bytes, above the configured "
-                    f"{max_bytes}-byte cap"
-                )
-            with temporary.open("wb") as output:
+            if content_length:
+                try:
+                    declared_length = int(content_length)
+                except ValueError as exc:
+                    discard_partial()
+                    raise ValueError("source returned an invalid Content-Length") from exc
+                if declared_length < 0 or offset + declared_length > max_bytes:
+                    discard_partial()
+                    raise ValueError(
+                        f"source exceeds the configured {max_bytes}-byte download cap"
+                    )
+                if expected_total is None:
+                    expected_total = offset + declared_length
+
+            if append_mode and expected_total is None and not content_length:
+                # Range responses should declare their complete length in Content-Range.
+                discard_partial()
+                raise ValueError("resumed response did not declare a complete Content-Range size")
+
+            state = {
+                "url": url,
+                "etag": response.headers.get("ETag") or previous_state.get("etag"),
+                "last_modified": (
+                    response.headers.get("Last-Modified")
+                    or previous_state.get("last_modified")
+                ),
+            }
+            state_path.write_text(
+                json.dumps(state, sort_keys=True) + "\n", encoding="utf-8"
+            )
+            mode = "ab" if append_mode else "wb"
+            with temporary.open(mode) as output:
                 while True:
                     chunk = response.read(1024 * 1024)
                     if not chunk:
                         break
-                    written += len(chunk)
-                    if written > max_bytes:
-                        raise ValueError(f"download exceeded configured {max_bytes}-byte cap")
-                    digest.update(chunk)
+                    response_bytes += len(chunk)
+                    current_size = offset + response_bytes
+                    if current_size > max_bytes:
+                        discard_partial()
+                        raise ValueError(
+                            f"download exceeded configured {max_bytes}-byte cap"
+                        )
                     output.write(chunk)
-        if written == 0:
+
+        final_size = temporary.stat().st_size if temporary.exists() else 0
+        if expected_total is not None and final_size != expected_total:
+            if final_size > expected_total:
+                discard_partial()
+                raise ValueError("download is larger than the server-declared resource size")
+            raise OSError(
+                f"download interrupted at {final_size} of {expected_total} bytes; "
+                "partial file retained for a validator-checked resume"
+            )
+        if final_size == 0:
+            discard_partial()
             raise ValueError("source returned an empty file")
+
+        checksum = sha256_file(temporary)
         temporary.replace(destination)
+        state_path.unlink(missing_ok=True)
+        return {
+            "url": url,
+            "content_type": content_type or None,
+            "bytes": final_size,
+            "sha256": checksum,
+            "content_sha256_algorithm": "sha256",
+            "resumed": bool(resumed_from),
+            "resumed_from_bytes": resumed_from,
+            "etag": state.get("etag"),
+            "last_modified": state.get("last_modified"),
+        }
     except Exception:
-        temporary.unlink(missing_ok=True)
+        # Keep only a validator-backed partial file after an interrupted transfer.
+        can_resume_later = False
+        if temporary.is_file() and temporary.stat().st_size > 0 and state_path.is_file():
+            try:
+                state_check = json.loads(state_path.read_text(encoding="utf-8"))
+                can_resume_later = (
+                    state_check.get("url") == url
+                    and bool(state_check.get("etag") or state_check.get("last_modified"))
+                )
+            except (OSError, json.JSONDecodeError):
+                can_resume_later = False
+        if not can_resume_later:
+            discard_partial()
         raise
-    return {
-        "url": url,
-        "content_type": content_type or None,
-        "bytes": written,
-        "sha256": digest.hexdigest(),
-        "content_sha256_algorithm": "sha256",
-    }
 
 
 def _raw_row_for_json(row: dict[str, Any]) -> dict[str, Any]:
@@ -191,6 +337,11 @@ def main() -> int:
         action="store_true",
         help="Download even if the product-specific raw destination already exists",
     )
+    parser.add_argument(
+        "--no-resume-download",
+        action="store_true",
+        help="Discard any validator-backed partial file and start a fresh download",
+    )
     args = parser.parse_args()
 
     if args.limit is not None and args.limit < 1:
@@ -260,6 +411,7 @@ def main() -> int:
                         source_url,
                         csv_path,
                         max_bytes=int(args.max_download_mib * 1024 * 1024),
+                        resume=not args.no_resume_download,
                     ),
                 }
             except Exception as exc:
