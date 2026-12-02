@@ -15,7 +15,7 @@ def test_selected_department_resource_has_exact_resource_and_open_label():
     assert product["resource_id"] == "f6178453-cbc0-4005-98b3-8408e6dfc19a"
     assert product["cadence"] == "six_hourly_telemetry"
     assert product["licence_status"] == "Other (Open)"
-    assert product["download_url"].endswith("gwl_tel_6_hourly_karnataka_ka_2021_2025.csv")
+    assert product["download_url"].endswith("gwl_tel_6_hourly_karnataka_gw_ka_2021_2025.csv")
     assert registry["version"] == "2.1.0"
 
 
