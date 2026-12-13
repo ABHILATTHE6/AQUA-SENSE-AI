@@ -80,6 +80,7 @@ def run_local_intake(
     )
     normalized_records = read_jsonl(normalized_path)
 
+    interval_report = profile_telemetry_intervals(normalized_records)
     station_report = review_groundwater_stations(
         normalized_records,
         study_area,
@@ -151,6 +152,7 @@ def run_local_intake(
         ),
     }
 
+    write_json(output_dir / "interval_diagnostics.json", interval_report)
     write_json(output_dir / "acquisition_report.json", acquisition_report)
     write_json(output_dir / "station_review.json", station_report)
     write_json(output_dir / "inventory_review.json", inventory_report)
@@ -161,6 +163,7 @@ def run_local_intake(
         "source": source_info,
         "profile": profile,
         "station_report": station_report,
+        "interval_report": interval_report,
         "inventory_report": inventory_report,
         "crosswalk_report": crosswalk_report,
         "run_summary": run_summary,
@@ -247,6 +250,9 @@ def main() -> int:
     print(
         f"Reviewed {result['inventory_report']['inventory_record_count']} inventory site(s); "
         "no crosswalk was automatically approved."
+    )
+    print(
+        f"Interval diagnostics: {result['interval_report']['totals']}"
     )
     print(f"SHA-256: {result['source']['source_sha256']}")
     print(f"Outputs: {result['output_dir']}")

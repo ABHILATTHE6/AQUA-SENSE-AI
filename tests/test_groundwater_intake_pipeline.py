@@ -44,6 +44,7 @@ def test_local_intake_runs_all_review_stages_without_network(tmp_path):
     assert result["source"]["pipeline_downloaded_source"] is False
     for name in (
         "normalized_observations.jsonl",
+        "interval_diagnostics.json",
         "rejected_rows.jsonl",
         "acquisition_report.json",
         "station_review.json",
