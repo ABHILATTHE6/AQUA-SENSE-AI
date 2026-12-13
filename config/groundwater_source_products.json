@@ -1,12 +1,12 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "purpose": "Resource-level provenance for Karnataka groundwater resources. Each period, publisher, resource ID and licence status is isolated.",
   "rules": [
     "Never merge distinct resource IDs or publisher products because they share units or station labels.",
     "Capture exact dataset URL, resource page URL, download URL, resource ID, publisher, period, cadence, licence label, acquisition time, file size and SHA-256 for every local acquisition.",
     "The Department 2021-2025 resource page labels its licence Other (Open); its data last-update date remains January 24, 2026. Verify the portal's current terms before redistribution.",
-    "The Department 2026-2030 resource is a separate six-hourly resource, page licence Other (Open), data last updated December 1, 2026. Do not append it to the 2021-2025 product.",
-    "KWRIS 2025 six-hourly resources show No License Provided in their inspected resource metadata. Do not infer permission from an acknowledgement flag.",
+    "The Department 2026-2030 resource is a separate six-hourly resource, page licence Other (Open), data last updated December 12, 2026. Do not append it to the 2021-2025 product.",
+    "KWRIS six-hourly 2025 resources show No License Provided in their inspected resource metadata. Do not infer permission from an acknowledgement flag.",
     "Manual monthly groundwater products are a different cadence and are not registered as six-hourly telemetry.",
     "A catalogue metadata update date is not the same as a data coverage or data-last-updated date.",
     "Large downloads may resume only when a same-URL partial file has a matching ETag or Last-Modified validator. Preserve original bytes and record SHA-256."
@@ -18,18 +18,18 @@
       "publisher_label": "Karnataka GW",
       "cadence": "six_hourly_telemetry",
       "period": "2021-2025",
-      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-department",
+      "dataset_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-ground-water-department",
       "resource_id": "f6178453-cbc0-4005-98b3-8408e6dfc19a",
       "resource_title": "Ground Water Level Karnataka Karnataka (2021 - 2025) Telemetry Six Hourly CSV",
       "resource_page_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-ground-water-department/resource/f6178453-cbc0-4005-98b3-8408e6dfc19a",
       "download_url": "https://nwdp.nwic.gov.in/dataset/832fa98a-93d2-4f5b-8c4a-28964b4993db/resource/f6178453-cbc0-4005-98b3-8408e6dfc19a/download/gwl_tel_6_hourly_karnataka_gw_ka_2021_2025.csv",
       "data_last_updated": "2026-01-24",
-      "dataset_metadata_last_updated_utc": "2026-12-02T00:39:00Z",
+      "dataset_metadata_last_updated_utc": "2026-12-13T00:38:00Z",
       "licence_status": "Other (Open)",
       "acquisition_status": "preferred_resource",
       "source_timezone_assumption": "Asia/Kolkata",
       "raw_filename": "gwl_tel_6_hourly_karnataka_gw_ka_2021_2025.csv",
-      "notes": "Current dataset catalogue was rechecked on 2026-12-02; the 2021-2025 resource has resource ID f6178453-cbc0-4005-98b3-8408e6dfc19a, data last updated 2026-01-24 and licence Other (Open). Direct CSV retrieval remained unavailable in the Day 17 execution environment."
+      "notes": "Dataset catalogue rechecked on 2026-12-13; resource page continues to report data last updated 2026-01-24 and licence Other (Open). CSV download remains unverified in the execution environment."
     },
     {
       "product_id": "karnataka_department_telemetry_2026_2030",
@@ -42,13 +42,13 @@
       "resource_title": "Ground Water Level Karnataka_GW Karnataka (2026 - 2030) Telemetry Six Hourly CSV",
       "resource_page_url": "https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-karnataka-ground-water-department/resource/97fc90ea-7275-436d-8202-cfcfe089c7f8",
       "download_url": "https://nwdp.nwic.gov.in/dataset/832fa98a-93d2-4f5b-8c4a-28964b4993db/resource/97fc90ea-7275-436d-8202-cfcfe089c7f8/download/gwl_tel_6_hourly_karnataka_gw_ka_2026_2030.csv",
-      "data_last_updated": "2026-12-01",
-      "dataset_metadata_last_updated_utc": "2026-12-02T00:39:00Z",
+      "data_last_updated": "2026-12-12",
+      "dataset_metadata_last_updated_utc": "2026-12-13T00:38:00Z",
       "licence_status": "Other (Open)",
       "acquisition_status": "secondary_current_resource",
       "source_timezone_assumption": "Asia/Kolkata",
       "raw_filename": "gwl_tel_6_hourly_karnataka_gw_ka_2026_2030.csv",
-      "notes": "Portal resource page lists data last updated December 1, 2026 and licence Other (Open). This resource is distinct from the 2021-2025 product and no CSV bytes were acquired during Day 17."
+      "notes": "Portal resource page rechecked on 2026-12-13: data last updated 2026-12-12 and licence Other (Open). This resource is separate from the 2021-2025 product. CSV download remains unverified in the execution environment."
     },
     {
       "product_id": "kwris_telemetry_2025_part1",
@@ -67,7 +67,7 @@
       "acquisition_status": "licence_review_required",
       "source_timezone_assumption": "Asia/Kolkata",
       "raw_filename": "karnataka_tel_gw_wl_six_hourly_data_2025_1.csv",
-      "notes": "The portal's CSV endpoint rejected a text/csv response in this environment. Do not assume public redistribution permission."
+      "notes": "The portal's inspected resource metadata reports No License Provided. Do not assume public redistribution permission."
     },
     {
       "product_id": "kwris_telemetry_2025_part2",
@@ -86,7 +86,7 @@
       "acquisition_status": "licence_review_required",
       "source_timezone_assumption": "Asia/Kolkata",
       "raw_filename": "karnataka_tel_gw_wl_six_hourly_data_2025_2.csv",
-      "notes": "No License Provided is stated in the inspected resource metadata. Keep this part separate from Part 1 and from the Department resource."
+      "notes": "The portal's inspected resource metadata reports No License Provided. Keep this part separate from the Department telemetry products."
     }
   ]
 }

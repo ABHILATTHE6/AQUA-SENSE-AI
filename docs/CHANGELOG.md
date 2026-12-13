@@ -1,5 +1,15 @@
 # Changelog
 
+## Day 18 — Local Groundwater Intake & Evidence Bundle
+
+- Added a single offline CLI to normalize one supplied groundwater CSV and run the station review, CGWB inventory review and inventory-to-telemetry crosswalk in sequence.
+- Recorded source-file byte size and SHA-256 separately from the source resource provenance; the pipeline does not claim to download the supplied file.
+- Added a reproducible output bundle under the Git-ignored processed-data directory, including normalized records, rejected rows, station/inventory/crosswalk reports and a run summary.
+- Added end-to-end tests using the three-row synthetic fixture; no real telemetry observation is inferred from those rows.
+- Rechecked NWDP on December 13, 2026: the dataset page metadata was updated December 13 at 00:38 UTC; the 2021–2025 resource data date remains January 24, 2026; the distinct 2026–2030 resource data date is December 12, 2026. Both resource pages show CSV and licence label Other (Open).
+- Retried both Department CSV URLs, but DNS resolution failed in this execution environment. No live CSV bytes, station records or station counts were acquired.
+- No automatic crosswalk approval, weather join, ground-truth approval or predictive-accuracy claim was added.
+
 ## Day 17 — NWDP Catalogue Refresh & Resumable CSV Acquisition
 
 - Rechecked the live Karnataka Department groundwater catalogue on December 2, 2026 and refreshed the 2021–2025 resource ID and download path.
