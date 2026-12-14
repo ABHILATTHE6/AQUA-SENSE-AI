@@ -15,6 +15,7 @@ from scripts.ingest_karnataka_groundwater import process_csv, sha256_file
 from src.alignment.groundwater_crosswalk import audit_inventory_telemetry_crosswalk
 from src.alignment.groundwater_station_review import review_groundwater_stations
 from src.alignment.reference_inventory import review_reference_inventory_candidates
+from src.quality.telemetry_intervals import profile_telemetry_intervals
 from src.ingestion.groundwater_source_registry import (
     DEFAULT_REGISTRY_PATH,
     resolve_source_product,
