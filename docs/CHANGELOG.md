@@ -69,3 +69,13 @@ All outputs stay in the Git-ignored processed-data layer. The original CSV remai
 The CI test fixture contains three synthetic rows across two synthetic station identities. It exercises the complete offline pipeline only. It is not a sample of live NWDP observations and must not be used to infer Belagavi station coverage.
 
 A successful local run on real data will report actual file hash, accepted/rejected row counts, unique station/product pairs, date ranges, Belagavi screening statuses and crosswalk candidates. A candidate still requires source-inventory and measurement-datum verification. No automatic identity match, temporal join or predictive-accuracy claim is produced.
+
+
+## Day 20 — Telemetry Cadence Reliability Summary
+
+- Added per-station minimum, median, P90 and maximum observed interval hours.
+- Added percentage of intervals within the configured diagnostic tolerance.
+- Added cadence regularity labels, with a minimum of three intervals required for assessment.
+- Kept the assessment descriptive; no timestamps or observations are synthesized and completeness is not approved.
+- Added tests for regular, sparse and mixed interval patterns.
+- Live telemetry remains pending a locally supplied NWDP CSV; tests use synthetic timestamps only.
